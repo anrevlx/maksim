@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Clicker</title>
+<style>
+body{
+    margin:0;
+    background:#111;
+    overflow:hidden;
+    font-family:Arial;
+}
+
+.top-text{
+    position:absolute;
+    top:20px;
+    width:100%;
+    text-align:center;
+    color:white;
+    font-size:28px;
+}
+
+.side{
+    position:absolute;
+    top:50%;
+    transform:translateY(-50%) rotate(-15deg);
+    color:#ccc;
+    font-size:22px;
+}
+
+.left{ left:40px; }
+.right{ right:40px; transform:translateY(-50%) rotate(15deg); }
+
+#counter{
+    position:absolute;
+    top:60px;
+    width:100%;
+    text-align:center;
+    color:white;
+    font-size:20px;
+}
+
+#clickImg{
+    position:absolute;
+    left:50%;
+    top:50%;
+    transform:translate(-50%,-50%);
+    width:180px;
+    cursor:pointer;
+}
+
+.hammer{
+    position:absolute;
+    width:80px;
+    pointer-events:none;
+}
+</style>
+</head>
+<body>
+
+<div class="top-text">кликай</div>
+<div class="side left">кликни на меня</div>
+<div class="side right">кликни на меня</div>
+<div id="counter">0</div>
+
+<img id="clickImg" src="click.png">
+<audio id="sound" src="zvuk.mp3"></audio>
+
+<script>
+let count = 0;
+const img = document.getElementById("clickImg");
+const counter = document.getElementById("counter");
+const sound = document.getElementById("sound");
+
+img.addEventListener("click", ()=>{
+    count++;
+    counter.innerText = count;
+
+    sound.currentTime = 0;
+    sound.play();
+
+    spawnHammer();
+});
+
+function spawnHammer(){
+    const hammer = document.createElement("img");
+    hammer.src = "molot.png";
+    hammer.className = "hammer";
+    document.body.appendChild(hammer);
+
+    const rect = img.getBoundingClientRect();
+
+    let startX = rect.left - 100;
+    let startY = rect.top + rect.height * 0.65;
+
+    hammer.style.left = startX + "px";
+    hammer.style.top = startY + "px";
+
+    // плавно к картинке
+    setTimeout(()=>{
+        hammer.style.transition = "0.4s";
+        hammer.style.left = rect.left + "px";
+    },10);
+
+    // обратно
+    setTimeout(()=>{
+        hammer.style.left = startX + "px";
+    },450);
+
+    // резкий удар
+    setTimeout(()=>{
+        hammer.style.transition = "0.05s";
+        hammer.style.left = rect.left + "px";
+    },900);
+
+    // удалить
+    setTimeout(()=>{
+        hammer.remove();
+    },1100);
+}
+</script>
+
+</body>
+</html>

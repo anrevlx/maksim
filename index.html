@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>♂ Neon Clicker: Arena Ultra ♂</title>
+    <style>
+        html, body {
+            margin: 0; padding: 0; width: 100%; height: 100%;
+            background-color: #000000; overflow: hidden;
+            font-family: 'Arial Black', Arial, sans-serif;
+            color: white;
+        }
+        body {
+            background: radial-gradient(circle at center, #3a0000 0%, #120000 60%, #000000 100%);
+            transition: transform 0.1s;
+        }
+
+        .shake { animation: shakeAnim 0.3s; }
+        @keyframes shakeAnim {
+            0% { transform: translate(0,0); }
+            25% { transform: translate(-8px, 8px); }
+            50% { transform: translate(8px, -8px); }
+            75% { transform: translate(-8px, -8px); }
+            100% { transform: translate(0,0); }
+        }
+
+        .side {
+            position: fixed; top: 50%; width: 300px; text-align: center;
+            font-size: 26px; color: #ff3b3b; text-shadow: 0 0 15px #ff0000;
+            font-weight: 900; pointer-events: none; z-index: 1; text-transform: uppercase;
+        }
+        .left { left: 20px; transform: translateY(-50%) rotate(-10deg); }
+        .right { right: 20px; transform: translateY(-50%) rotate(10deg); }
+
+        #counter {
+            position: absolute; top: 60px; width: 100%; text-align: center;
+            font-size: 70px; color: #ff2b2b; text-shadow: 0 0 20px #ff0000; z-index: 10;
+        }
+
+        #emojiPanel {
+            position: absolute; top: 20px; left: 20px;
+            display: flex; flex-direction: column; gap: 10px; z-index: 2000;
+        }
+        .emoji-btn {
+            width: 65px; height: 65px; border: 3px solid #ffeb3b;
+            border-radius: 12px; background: rgba(50, 0, 0, 0.9);
+            cursor: pointer; display: flex; justify-content: center; align-items: center;
+            transition: 0.1s; box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+        }
+        .emoji-btn:hover { transform: scale(1.1); background: #700000; }
+        .emoji-btn img { width: 85%; pointer-events: none; }
+
+        #clickImg {
+            position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%);
+            width: 230px; cursor: pointer; filter: drop-shadow(0 0 25px #ff0000);
+            z-index: 5; user-select: none; transition: transform 0.05s;
+        }
+        #clickImg:active { transform: translate(-50%, -50%) scale(0.92); }
+
+        /* ГИФКИ ПОВЕРХ КАРТИНКИ */
+        #camshot, #robotGif {
+            position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%);
+            width: 350px; display: none; z-index: 1001; pointer-events: none;
+        }
+        #robotGif { filter: drop-shadow(0 0 25px #00ff00); width: 300px; }
+
+        .hammer { position: absolute; width: 140px; transform: scaleX(-1); pointer-events: none; z-index: 100; opacity: 0; }
+
+        .mimi-gif {
+            position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%) scale(0);
+            width: 320px; display: none; z-index: 500; pointer-events: none;
+        }
+        @keyframes mimiPop {
+            0% { transform: translate(-50%, -50%) scale(0.4); opacity: 0; }
+            15% { transform: translate(-50%, -50%) scale(1.1); opacity: 1; }
+            20% { transform: translate(-50%, -50%) scale(1); }
+            85% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+            100% { transform: translate(-50%, -50%) scale(0.7); opacity: 0; }
+        }
+        .mimi-active { display: block; animation: mimiPop 1.8s forwards; }
+
+        #mkGif {
+            position: absolute; left: 50%; top: -600px; transform: translate(-50%, -50%);
+            width: 480px; z-index: 600; pointer-events: none;
+            filter: drop-shadow(0 0 40px #ffaa00);
+        }
+
+        #shopContainer {
+            position: fixed; bottom: 0; left: 0; width: 100%; height: 170px;
+            background: rgba(15, 0, 0, 0.98); border-top: 4px solid #ff2b2b;
+            display: flex; align-items: center; z-index: 1000; overflow-x: auto;
+        }
+        #shop { display: flex; padding: 0 25px; gap: 20px; }
+        .shop-card {
+            min-width: 180px; height: 110px; border: 2px solid #440000;
+            border-radius: 15px; background: #1a0000; cursor: pointer;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            transition: 0.3s; flex-shrink: 0; text-align: center; color: #888;
+        }
+        .shop-card.affordable { border-color: #00ff00; color: white; box-shadow: 0 0 20px rgba(0, 255, 0, 0.4); background: #251000; }
+        .shop-card.disabled { opacity: 0.4; cursor: not-allowed; filter: grayscale(1); }
+        .card-name { font-size: 12px; font-weight: bold; text-transform: uppercase; }
+        .price { color: #ffeb3b; font-size: 16px; font-weight: bold; margin-top: 6px; }
+    </style>
+</head>
+<body id="mainBody">
+
+    <div class="side left">ЕБИ МЕНЯ</div>
+    <div class="side right">ЕБИ МЕНЯ</div>
+
+    <div id="emojiPanel">
+        <div class="emoji-btn" onclick="triggerMimi(1)"><img src="mimi.gif"></div>
+        <div class="emoji-btn" onclick="triggerMimi(2)"><img src="mimi2.gif"></div>
+    </div>
+
+    <div id="counter">0</div>
+    <img id="clickImg" src="click.png">
+    
+    <img id="camshot" src="camshot.gif">
+    <img id="robotGif" src="robot.gif">
+
+    <img id="mimi1" class="mimi-gif" src="mimi.gif">
+    <img id="mimi2" class="mimi-gif" src="mimi2.gif">
+    <img id="mkGif" src="mk.gif">
+
+    <audio id="sound" src="zvuk.mp3"></audio>
+    <audio id="mkSound" src="mk1.mp3"></audio>
+    <audio id="mimiSound" src="mimi.mp3"></audio>
+    <audio id="robotSound1" src="ydar.mp3"></audio>
+    <audio id="robotSound2" src="2.mp3"></audio>
+
+    <div id="shopContainer">
+        <div id="shop">
+            <div id="buyClick" class="shop-card"><div class="card-name">Сила Пальца</div><div class="price" id="p_click">50</div></div>
+            <div id="buyRobot" class="shop-card"><div class="card-name">Робот-Раб</div><div class="price" id="p_robot">150</div></div>
+            <div id="buyBerserk" class="shop-card"><div class="card-name">Берсерк (5%)</div><div class="price" id="p_berserk">2000</div></div>
+            <div id="buyAuto" class="shop-card"><div class="card-name">Авто-Кликер</div><div class="price" id="p_auto">5000</div></div>
+            <div id="buyMK" class="shop-card"><div class="card-name">МЕГАНАЙТ</div><div class="price" id="p_mk">50000</div></div>
+            <div id="buySatan" class="shop-card"><div class="card-name">Удар Сатаны</div><div class="price" id="p_satan">150000</div></div>
+            <div id="buyTax" class="shop-card"><div class="card-name">Налоги</div><div class="price" id="p_tax">300000</div></div>
+            <div id="buyMimiPower" class="shop-card"><div class="card-name">Сила Мими</div><div class="price" id="p_mimi">700000</div></div>
+            <div id="buyGod" class="shop-card"><div class="card-name">БОГ</div><div class="price" id="p_god">2000000</div></div>
+            <div id="buyEnd" class="shop-card"><div class="card-name">Конец Света</div><div class="price" id="p_end">10000000</div></div>
+        </div>
+    </div>
+
+    <script>
+        let count = 0;
+        let clickPower = 1;
+        let autoClickers = 0;
+        let clickStreak = 0;
+        let hasBerserk = false;
+        let hasMK = false;
+        let hasRobot = false;
+
+        let costs = {
+            click: 50, robot: 150, berserk: 2000, auto: 5000, 
+            mk: 50000, satan: 150000, tax: 300000, mimi: 700000, 
+            god: 2000000, end: 10000000
+        };
+
+        function updateUI() {
+            document.getElementById("counter").innerText = Math.floor(count);
+            for (let key in costs) {
+                let pEl = document.getElementById("p_" + key);
+                if (pEl) pEl.innerText = costs[key];
+                
+                let cardId = "buy" + (key === 'mimi' ? 'MimiPower' : (key === 'mk' ? 'MK' : key.charAt(0).toUpperCase() + key.slice(1)));
+                let card = document.getElementById(cardId);
+                
+                if (card) {
+                    if (count >= costs[key]) {
+                        card.classList.add("affordable");
+                        card.classList.remove("disabled");
+                    } else {
+                        card.classList.remove("affordable");
+                        card.classList.add("disabled");
+                    }
+                }
+            }
+        }
+
+        function triggerMimi(num) {
+            const el = document.getElementById("mimi" + num);
+            const snd = document.getElementById("mimiSound");
+            el.classList.remove("mimi-active");
+            void el.offsetWidth; 
+            el.classList.add("mimi-active");
+            if(snd) { snd.currentTime = 0; snd.play().catch(()=>{}); }
+        }
+
+        // Основной клик
+        document.getElementById("clickImg").onclick = () => {
+            let add = clickPower;
+            clickStreak++;
+
+            // 1. ЛОГИКА CAMSHOT (КАЖДЫЕ 10 КЛИКОВ)
+            if (clickStreak % 10 === 0) {
+                const cam = document.getElementById("camshot");
+                cam.style.display = "block";
+                setTimeout(() => { cam.style.display = "none"; }, 1500);
+            }
+
+            // 2. ЛОГИКА РОБОТА (КАЖДЫЕ 15 КЛИКОВ)
+            if (hasRobot && clickStreak % 15 === 0) {
+                count += 25;
+                const rb = document.getElementById("robotGif");
+                const s1 = document.getElementById("robotSound1");
+                const s2 = document.getElementById("robotSound2");
+
+                rb.style.display = "block";
+                
+                // Звуки по очереди
+                if(s1) { s1.currentTime = 0; s1.play().catch(()=>{}); }
+                setTimeout(() => {
+                    if(s2) { s2.currentTime = 0; s2.play().catch(()=>{}); }
+                }, 600); // Задержка перед вторым звуком
+
+                setTimeout(() => { rb.style.display = "none"; }, 2000);
+            }
+
+            if (hasBerserk && Math.random() < 0.05) {
+                add += 1000;
+                triggerMimi(Math.random() > 0.5 ? 1 : 2);
+            }
+
+            count += add;
+            let s = document.getElementById("sound");
+            s.currentTime = 0; s.play().catch(()=>{});
+            
+            spawnHammer();
+            updateUI();
+        };
+
+        function spawnHammer() {
+            const h = document.createElement("img");
+            h.src = "molot.png"; h.className = "hammer";
+            document.body.appendChild(h);
+            const r = document.getElementById("clickImg").getBoundingClientRect();
+            const mx = r.left + (r.width / 2) - 70;
+            const my = r.top + (r.height * 0.7) - 70;
+            h.style.left = mx + "px"; h.style.top = my + "px";
+            setTimeout(() => { h.style.transition = "0.2s"; h.style.opacity = "1"; }, 10);
+            setTimeout(() => { h.style.left = (mx - 60) + "px"; }, 250); 
+            setTimeout(() => { h.style.left = mx + "px"; h.style.top = (my - 20) + "px"; }, 450); 
+            setTimeout(() => { h.style.opacity = "0"; setTimeout(() => h.remove(), 100); }, 700);
+        }
+
+        document.querySelectorAll('.shop-card').forEach(card => {
+            card.onclick = function() {
+                let id = this.id.replace('buy', '').toLowerCase();
+                if (id === 'mimipower') id = 'mimi';
+                if (count >= costs[id]) {
+                    count -= costs[id];
+                    if (id === 'click') { clickPower += 1; costs.click = Math.floor(costs.click * 1.5); }
+                    if (id === 'robot') { hasRobot = true; clickPower += 5; costs.robot = Math.floor(costs.robot * 2); this.style.display = "none"; }
+                    if (id === 'berserk') { hasBerserk = true; this.style.display = "none"; }
+                    if (id === 'auto') { autoClickers++; costs.auto = Math.floor(costs.auto * 1.7); }
+                    if (id === 'mk') { hasMK = true; startMKCycle(); this.style.display = "none"; }
+                    if (id === 'satan') { clickPower += 500; costs.satan *= 2; }
+                    if (id === 'tax') { autoClickers += 50; costs.tax *= 2; }
+                    if (id === 'mimi') { clickPower += 2000; costs.mimi *= 2; }
+                    if (id === 'god') { clickPower += 10000; costs.god *= 2; }
+                    if (id === 'end') { alert("♂ DUNGEON MASTER ASCENDED ♂"); location.reload(); }
+                    updateUI();
+                }
+            };
+        });
+
+        function startMKCycle() {
+            setTimeout(performMKJump, 5000); 
+            setInterval(performMKJump, 15000); 
+        }
+
+        function performMKJump() {
+            const mk = document.getElementById("mkGif");
+            const snd = document.getElementById("mkSound");
+            mk.style.transition = "none";
+            mk.style.top = "-600px";
+            setTimeout(() => {
+                if(snd) { snd.currentTime = 0; snd.play().catch(()=>{}); }
+                mk.style.transition = "top 0.4s cubic-bezier(0.6, -0.28, 0.735, 0.045)";
+                mk.style.top = "45%";
+                setTimeout(() => {
+                    document.getElementById("mainBody").classList.add("shake");
+                    count += (count * 0.15) + 5000;
+                    updateUI();
+                    triggerMimi(1);
+                    setTimeout(() => document.getElementById("mainBody").classList.remove("shake"), 300);
+                }, 400);
+                setTimeout(() => { mk.style.top = "150%"; }, 2500); 
+            }, 100);
+        }
+
+        setInterval(() => {
+            if (autoClickers > 0) {
+                count += (autoClickers * 2);
+                updateUI();
+            }
+        }, 1000);
+
+        updateUI();
+    </script>
+</body>
+</html>
